@@ -109,6 +109,7 @@ const ChatItem: React.FC<Props> = ({
     {}
   );
   const [isParserError, setIsParseError] = useState<boolean>(false);
+  const [isDeleted, setIsDeleted] = useState(false);
   const resetState = () => {
     setParseLoading(false);
     setParseTimeCost(undefined);
@@ -372,10 +373,11 @@ const ChatItem: React.FC<Props> = ({
   };
 
   const deleteQueryInfo = async (queryId: number) => {
-    const { code }: any = await deleteQuery(queryId);
-    if (code === 200) {
-      resetState();
-      initChatItem(msg, undefined);
+    const result: any = await deleteQuery(queryId);
+    const deleted = result === true || result?.data === true || result?.code === 200;
+    if (deleted) {
+      setIsDeleted(true);
+      message.success('删除成功');
     }
   };
 
@@ -466,6 +468,11 @@ const ChatItem: React.FC<Props> = ({
 
   let actualQueryText=parseInfo?.properties?.CONTEXT?.queryText //  2025-05-27 增加判空，防止出现上下文没有 queryText 的情况
   actualQueryText=actualQueryText==null?msg:actualQueryText
+
+  if (isDeleted) {
+    return null;
+  }
+
   return (
     <ChartItemContext.Provider value={{ register, call }}>
       <div className={prefixCls}>
@@ -586,6 +593,9 @@ const ChatItem: React.FC<Props> = ({
                 }}
                 isSimpleMode={isSimpleMode}
                 onReExecute={queryId => {
+                  deleteQueryInfo(queryId);
+                }}
+                onDelete={queryId => {
                   deleteQueryInfo(queryId);
                 }}
               />

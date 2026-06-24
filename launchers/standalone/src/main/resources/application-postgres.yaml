@@ -14,6 +14,8 @@ spring:
       data-locations: classpath:db/data-postgres.sql,classpath:db/data-postgres-demo.sql
 
 s2:
+  demo:
+    names: S2VisitsDemo,S2CompanyDemo,S2SingerDemo,S2EcomDemo
   embedding:
     store:
       provider: PGVECTOR

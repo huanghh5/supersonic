@@ -142,6 +142,7 @@ public class ChatManageServiceImpl implements ChatManageService {
         showCaseResp.setPageSize(pageQueryInfoReq.getPageSize());
         List<QueryResp> queryResps = chatQueryRepository.queryShowCase(pageQueryInfoReq, agentId);
         if (CollectionUtils.isEmpty(queryResps)) {
+            showCaseResp.setShowCaseMap(Collections.emptyMap());
             return showCaseResp;
         }
         queryResps.removeIf(queryResp -> {
@@ -157,6 +158,10 @@ public class ChatManageServiceImpl implements ChatManageService {
             Map<String, Object> data = queryResp.getQueryResult().getQueryResults().get(0);
             return CollectionUtils.isEmpty(data);
         });
+        if (CollectionUtils.isEmpty(queryResps)) {
+            showCaseResp.setShowCaseMap(Collections.emptyMap());
+            return showCaseResp;
+        }
         queryResps = new ArrayList<>(queryResps.stream()
                 .collect(Collectors.toMap(QueryResp::getQueryText, Function.identity(),
                         (existing, replacement) -> existing, LinkedHashMap::new))

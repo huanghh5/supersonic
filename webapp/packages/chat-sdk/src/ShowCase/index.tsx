@@ -5,7 +5,8 @@ import { queryShowCase } from './service';
 import Text from '../Chat/components/Text';
 import ChatItem from '../components/ChatItem';
 import { HistoryMsgItemType } from '../common/type';
-import { Spin } from 'antd';
+import { AgentType } from '../Chat/type';
+import { Empty, Spin } from 'antd';
 import classNames from 'classnames';
 import { isMobile } from '../utils/utils';
 import { useThrottleFn } from 'ahooks';
@@ -13,10 +14,11 @@ import { useThrottleFn } from 'ahooks';
 type Props = {
   height?: number | string;
   agentId: number;
+  currentAgent?: AgentType;
   onSendMsg?: (msg: string) => void;
 };
 
-const ShowCase: React.FC<Props> = ({ height, agentId, onSendMsg }) => {
+const ShowCase: React.FC<Props> = ({ height, agentId, currentAgent, onSendMsg }) => {
   const [showCaseList, setShowCaseList] = useState<ShowCaseItemType[]>([]);
   const [loading, setLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
@@ -31,7 +33,7 @@ const ShowCase: React.FC<Props> = ({ height, agentId, onSendMsg }) => {
     if (pageNoValue === 1) {
       setLoading(false);
     }
-    const showCaseMapRes: any = res.data.showCaseMap || {};
+    const showCaseMapRes: any = res?.data?.showCaseMap || {};
     const list = Object.keys(showCaseMapRes)
       .reduce((result: ShowCaseItemType[], key: string) => {
         result.push({ msgList: showCaseMapRes[key], caseId: key });
@@ -85,6 +87,24 @@ const ShowCase: React.FC<Props> = ({ height, agentId, onSendMsg }) => {
     <Spin spinning={loading} size="large">
       <div className={showCaseClass} style={{ height }} ref={showcaseRef}>
         <div className={styles.showCaseContent}>
+          {!loading && showCaseList.length === 0 && currentAgent?.examples?.length ? (
+            <div className={styles.exampleList}>
+              {currentAgent.examples.map(example => (
+                <div
+                  key={example}
+                  className={styles.exampleItem}
+                  onClick={() => {
+                    onSendMsg?.(example);
+                  }}
+                >
+                  {example}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {!loading && showCaseList.length === 0 && !currentAgent?.examples?.length ? (
+            <Empty description="暂无示例" />
+          ) : null}
           {showCaseList.map(showCaseItem => {
             return (
               <div key={showCaseItem.caseId} className={styles.showCaseItem}>

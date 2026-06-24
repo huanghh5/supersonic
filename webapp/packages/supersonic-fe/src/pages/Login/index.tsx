@@ -5,7 +5,6 @@ import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import RegisterForm from './components/RegisterForm';
 // import ForgetPwdForm from './components/ForgetPwdForm';
 import { ROUTE_AUTH_CODES } from '../../../config/routes';
-import S2Icon, { ICON } from '@/components/S2Icon';
 import React, { useState } from 'react';
 import { useForm } from 'antd/lib/form/Form';
 import type { RegisterFormDetail } from './components/types';
@@ -93,23 +92,19 @@ const LoginPage: React.FC = () => {
               <div className={styles.loginMain}>
                 <h3 className={styles.title}>
                   <Space>
-                    <S2Icon
-                      icon={ICON.iconlogobiaoshi}
-                      size={30}
-                      color="#296DF3"
-                      style={{ display: 'inline-block', marginTop: 8 }}
-                    />
-                    <div>SuperSonic</div>
+                    <svg viewBox="0 0 1024 1024" width="30" height="30" style={{ marginTop: 8 }} xmlns="http://www.w3.org/2000/svg">
+                      <path d="M483.207529 0a137.517176 137.517176 0 0 1 42.88753 268.167529l-0.120471 47.405177h115.049412c123.663059 0 234.315294 77.101176 277.082353 193.174588a42.767059 42.767059 0 1 1-80.293647 29.635765 209.799529 209.799529 0 0 0-196.848941-137.155765H325.391059a209.739294 209.739294 0 0 0-209.739294 209.618824v63.186823a209.739294 209.739294 0 0 0 209.739294 209.739294h315.632941a42.767059 42.767059 0 1 1 0 85.534118h-315.632941A295.273412 295.273412 0 0 1 30.117647 674.032941V610.785882a295.273412 295.273412 0 0 1 295.273412-295.152941h115.049412v-47.465412A137.517176 137.517176 0 0 1 483.147294 0z m349.906824 642.349176c7.469176 1.204706 13.251765 7.047529 14.456471 14.456471a151.672471 151.672471 0 0 0 113.121882 123.602824l13.191529 2.650353a17.408 17.408 0 0 1 0 34.394352c-60.235294 9.456941-108.905412 54.031059-123.663059 113.121883l-2.650352 13.191529a17.408 17.408 0 0 1-34.394353 0 151.672471 151.672471 0 0 0-113.121883-123.663059l-13.071059-2.650353a17.408 17.408 0 0 1 0-34.394352 151.672471 151.672471 0 0 0 123.542589-113.121883l2.650353-13.071059a17.408 17.408 0 0 1 19.937882-14.45647z m-507.723294-94.569411a63.126588 63.126588 0 1 1 4.21647 126.253176 63.126588 63.126588 0 0 1-4.21647-126.253176z m315.632941 0a63.126588 63.126588 0 1 1 4.156235 126.253176 63.126588 63.126588 0 0 1-4.21647-126.253176z m-157.816471-462.185412a51.922824 51.922824 0 1 0 0 103.845647 51.922824 51.922824 0 0 0 0-103.845647z" fill="#1296db" />
+                    </svg>
+                    <div style={{ color: '#1296db' }}>VeraBI</div>
                   </Space>
                 </h3>
                 <Item name="name" rules={[{ required: true }]} label="">
-                  <Input size="large" placeholder="用户名: admin" prefix={<UserOutlined />} />
+                  <Input size="large" prefix={<UserOutlined />} />
                 </Item>
                 <Item name="password" rules={[{ required: true }]} label="">
                   <Input
                     size="large"
                     type="password"
-                    placeholder="密码: 123456"
                     onPressEnter={handleLogin}
                     prefix={<LockOutlined />}
                   />
@@ -119,14 +114,11 @@ const LoginPage: React.FC = () => {
                   登录
                 </Button>
 
-                <div className={styles.tool}>
+                {/* <div className={styles.tool}>
                   <Button className={styles.button} onClick={handleRegisterBtn}>
                     注册
                   </Button>
-                  {/* <Button className={styles.button} type="link" onClick={handleForgetPwdBtn}>
-              忘记密码
-            </Button> */}
-                </div>
+                </div> */}
               </div>
             </Form>
           </div>

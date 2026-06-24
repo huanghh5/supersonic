@@ -8,6 +8,9 @@ import AgentTip from '../components/AgentTip';
 import classNames from 'classnames';
 import { MsgDataType } from '../../common/type';
 import ChatItem from '../../components/ChatItem';
+import { deleteQuery } from '../../service';
+import { DeleteOutlined } from '@ant-design/icons';
+import { message } from 'antd';
 
 type Props = {
   id: string;
@@ -45,6 +48,21 @@ const MessageContainer: React.FC<Props> = ({
   onSendMsg,
 }) => {
   const [triggerResize, setTriggerResize] = useState(false);
+  const [hoveredQuestionId, setHoveredQuestionId] = useState<number | undefined>();
+  const [deletedIds, setDeletedIds] = useState<Set<number>>(new Set());
+
+  const handleDeleteQuestion = async (questionId: number) => {
+    try {
+      const result: any = await deleteQuery(questionId);
+      const deleted = result === true || result?.data === true || result?.code === 200;
+      if (deleted) {
+        setDeletedIds(prev => new Set(prev).add(questionId));
+        message.success('删除成功');
+      }
+    } catch {
+      message.error('删除失败');
+    }
+  };
   const onResize = useCallback(() => {
     setTriggerResize(true);
     setTimeout(() => {
@@ -90,9 +108,23 @@ const MessageContainer: React.FC<Props> = ({
               {type === MessageTypeEnum.AGENT_LIST && (
                 <AgentTip currentAgent={currentAgent} onSendMsg={onSendMsg} />
               )}
-              {type === MessageTypeEnum.QUESTION && (
-                <>
-                  <Text position="right" data={msg} />
+              {type === MessageTypeEnum.QUESTION && (questionId != null && deletedIds.has(questionId) ? null : (
+                <div className={styles.questionBlock}>
+                  <div
+                    className={styles.questionBubbleWrap}
+                    onMouseEnter={() => setHoveredQuestionId(questionId)}
+                    onMouseLeave={() => setHoveredQuestionId(undefined)}
+                  >
+                    <Text position="right" data={msg} />
+                    <div className={styles.deleteRow}>
+                      <div className={`${styles.deleteSlot} ${hoveredQuestionId === questionId && questionId ? styles.deleteSlotVisible : ''}`}>
+                        <DeleteOutlined
+                          className={styles.deleteIcon}
+                          onClick={() => handleDeleteQuestion(questionId!)}
+                        />
+                      </div>
+                    </div>
+                  </div>
                   {identityMsg && <Text position="left" data={identityMsg} />}
                   <ChatItem
                     questionId={questionId}
@@ -118,8 +150,9 @@ const MessageContainer: React.FC<Props> = ({
                     onSendMsg={onSendMsg}
                     isLastMessage={index === messageList.length - 1}
                   />
-                </>
-              )}
+                </div>
+              )
+            )}
             </div>
           );
         })}

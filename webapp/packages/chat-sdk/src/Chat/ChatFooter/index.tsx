@@ -1,6 +1,6 @@
 import IconFont from '../../components/IconFont';
 import { getTextWidth, groupByColumn, isMobile } from '../../utils/utils';
-import { AutoComplete, Select, Tag } from 'antd';
+import { AutoComplete, Empty, Popover, Select, Tag } from 'antd';
 import classNames from 'classnames';
 import { debounce } from 'lodash';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
@@ -22,7 +22,6 @@ type Props = {
   onSendMsg: (msg: string, dataSetId?: number) => void;
   onAddConversation: (agent?: AgentType) => void;
   onSelectAgent: (agent: AgentType) => void;
-  onOpenShowcase: () => void;
 };
 
 const { OptGroup, Option } = Select;
@@ -49,13 +48,13 @@ const ChatFooter: ForwardRefRenderFunction<any, Props> = (
     onSendMsg,
     onAddConversation,
     onSelectAgent,
-    onOpenShowcase,
   },
   ref
 ) => {
   const [modelOptions, setModelOptions] = useState<(ModelType | AgentType)[]>([]);
   const [stepOptions, setStepOptions] = useState<Record<string, any[]>>({});
   const [open, setOpen] = useState(false);
+  const [showcaseOpen, setShowcaseOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<any>();
   const fetchRef = useRef(0);
@@ -322,6 +321,29 @@ const ChatFooter: ForwardRefRenderFunction<any, Props> = (
 
   const { isComposing } = useComposing(document.getElementById('chatInput'));
 
+  const showcaseContent = currentAgent?.examples?.length ? (
+    <div style={{ display: 'flex', flexDirection: 'column', width: 320, maxHeight: 360, overflowY: 'auto', rowGap: 8 }}>
+      {currentAgent.examples.map(example => (
+        <div
+          key={example}
+          style={{
+            color: '#1b4aef',
+            cursor: 'pointer',
+            fontSize: 13,
+          }}
+          onClick={() => {
+            setShowcaseOpen(false);
+            onSendMsg(example);
+          }}
+        >
+          “{example}”
+        </div>
+      ))}
+    </div>
+  ) : (
+    <Empty description="暂无示例问题" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+  );
+
   return (
     <div className={chatFooterClass}>
       <div className={styles.tools}>
@@ -346,10 +368,19 @@ const ChatFooter: ForwardRefRenderFunction<any, Props> = (
             <div>智能助理</div>
           </div>
         )}
-        <div className={styles.toolItem} onClick={onOpenShowcase}>
-          <IconFont type="icon-showcase" className={styles.toolIcon} />
-          <div>showcase</div>
-        </div>
+        <Popover
+          title="示例问题"
+          content={showcaseContent}
+          trigger="click"
+          placement="topLeft"
+          open={showcaseOpen}
+          onOpenChange={setShowcaseOpen}
+        >
+          <div className={styles.toolItem}>
+            <IconFont type="icon-showcase" className={styles.toolIcon} />
+            <div>示例问题</div>
+          </div>
+        </Popover>
       </div>
       <div className={styles.composer}>
         <div className={styles.composerInputWrapper}>
