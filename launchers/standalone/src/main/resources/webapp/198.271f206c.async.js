@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunksupersonic_fe=self.webpackChunksupersonic_fe||[]).push([[198],{98198:function(o,n,t){t.r(n),t.d(n,{default:function(){return e}});var c=t(44194),u=t(10299),s=t(31549);function e(){var E=(0,u.useOutletContext)();return(0,s.jsx)(u.Outlet,{context:E})}}}]);

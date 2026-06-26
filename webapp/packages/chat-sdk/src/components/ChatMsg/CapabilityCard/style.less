@@ -1,0 +1,77 @@
+@import '../../../styles/index.less';
+
+@capability-card-prefix-cls: ~'@{supersonic-chat-prefix}-capability-card';
+
+.@{capability-card-prefix-cls} {
+  width: 100%;
+
+  &-top-bar {
+    display: flex;
+    align-items: baseline;
+    column-gap: 8px;
+  }
+
+  &-title {
+    font-size: 14px;
+    color: var(--text-color);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  &-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+  }
+
+  &-section {
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+  }
+
+  &-section-title {
+    font-size: 13px;
+    color: var(--text-color-third);
+  }
+
+  &-section-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &-tag {
+    padding: 2px 12px;
+    color: var(--text-color-secondary);
+    background-color: #edf2f2;
+    border-radius: 13px;
+    font-size: 13px;
+    max-width: 240px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  &-example {
+    padding: 2px 12px;
+    color: var(--chat-blue);
+    background-color: rgba(133, 156, 241, 0.1);
+    border-radius: 13px;
+    font-size: 13px;
+    cursor: pointer;
+    max-width: 100%;
+    word-break: break-all;
+
+    &:hover {
+      background-color: rgba(27, 74, 239, 0.18);
+    }
+  }
+}
+
+// PLAIN_TEXT 纯文本气泡内容样式（D 类文本兜底）
+.plain-text-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -3,6 +3,8 @@ import { CheckCircleFilled, InfoCircleOutlined } from '@ant-design/icons';
 import { PREFIX_CLS, MsgContentTypeEnum } from '../../common/constants';
 import { MsgDataType } from '../../common/type';
 import ChatMsg from '../ChatMsg';
+import CapabilityCard from '../ChatMsg/CapabilityCard';
+import Message from '../ChatMsg/Message';
 import WebPage from '../ChatMsg/WebPage';
 import Loading from './Loading';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -25,6 +27,7 @@ type Props = {
   triggerResize?: boolean;
   isDeveloper?: boolean;
   isSimpleMode?: boolean;
+  onSendMsg?: (msg: string) => void;
 };
 
 const ExecuteItem: React.FC<Props> = ({
@@ -42,6 +45,7 @@ const ExecuteItem: React.FC<Props> = ({
   triggerResize,
   isDeveloper,
   isSimpleMode,
+  onSendMsg,
 }) => {
   const prefixCls = `${PREFIX_CLS}-item`;
   const [showMsgContentTable, setShowMsgContentTable] = useState<boolean>(false);
@@ -160,7 +164,15 @@ const ExecuteItem: React.FC<Props> = ({
 
           {renderCustomExecuteNode && executeItemNode ? (
             executeItemNode
-          ) : data?.queryMode === 'PLAIN_TEXT' || data?.queryMode === 'WEB_SERVICE' ? (
+          ) : data?.queryMode === 'PLAIN_TEXT' ? (
+            data?.chatContext?.properties?.intentType === 'META_QUESTION' ? (
+              <CapabilityCard data={data} onSendMsg={onSendMsg} />
+            ) : (
+              <Message position="left" queryMode="PLAIN_TEXT">
+                <div className="plain-text-content">{data?.textResult}</div>
+              </Message>
+            )
+          ) : data?.queryMode === 'WEB_SERVICE' ? (
             data?.textResult
           ) : data?.queryMode === 'WEB_PAGE' ? (
             <WebPage id={queryId!} data={data} />

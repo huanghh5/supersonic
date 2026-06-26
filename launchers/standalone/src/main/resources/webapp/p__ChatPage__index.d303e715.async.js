@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunksupersonic_fe=self.webpackChunksupersonic_fe||[]).push([[965],{71775:function(o,s,n){n.r(s);var t=n(10299),_=n(35879),e=n(27240),u=n(51569),E=n(31549),r=function(){var i=(0,t.useLocation)(),P=e.Z.parse(i.search)||{},a=P.agentId;return(0,E.jsx)(u.en,{initialAgentId:a?+a:void 0,token:(0,_.LP)()||"",isDeveloper:!0})};s.default=r}}]);

@@ -70,7 +70,6 @@ public class S2EcomDemo extends S2BaseDemo {
 
             // 4. Add model relations
             addModelRela(domain, orderModel, customerModel, "customer_id");
-            addModelRela(domain, orderModel, productModel, "product_id");
             addModelRela(domain, orderItemModel, orderModel, "order_id");
             addModelRela(domain, orderItemModel, productModel, "product_id");
 
@@ -108,7 +107,15 @@ public class S2EcomDemo extends S2BaseDemo {
             try (Connection conn = DriverManager.getConnection(dataSourceProperties.getUrl(),
                     dataSourceProperties.getUsername(), dataSourceProperties.getPassword());
                     Statement stmt = conn.createStatement()) {
-                stmt.execute(sql);
+                // 过滤 psql 元命令（以 \ 开头的行），按分号分割后逐条执行
+                String cleaned = sql.lines().filter(line -> !line.trim().startsWith("\\"))
+                        .collect(java.util.stream.Collectors.joining("\n"));
+                for (String s : cleaned.split(";")) {
+                    String trimmed = s.trim();
+                    if (!trimmed.isEmpty() && !trimmed.startsWith("--")) {
+                        stmt.execute(trimmed);
+                    }
+                }
                 log.info("Executed SQL resource: {}", path);
             }
         } catch (Exception e) {
@@ -135,7 +142,7 @@ public class S2EcomDemo extends S2BaseDemo {
     private ModelResp addCustomerModel(DomainResp domain, DatabaseResp database) throws Exception {
         ModelReq modelReq = new ModelReq();
         modelReq.setName("客户");
-        modelReq.setBizName("customers");
+        modelReq.setBizName("mall_customers");
         modelReq.setDescription("客户信息表");
         modelReq.setDatabaseId(database.getId());
         modelReq.setDomainId(domain.getId());
@@ -160,7 +167,7 @@ public class S2EcomDemo extends S2BaseDemo {
 
         modelDetail.setMeasures(new ArrayList<>());
         modelDetail.setQueryType("sql_query");
-        modelDetail.setSqlQuery("select * from customers");
+        modelDetail.setSqlQuery("select * from mall_customers");
         modelReq.setModelDetail(modelDetail);
         return modelService.createModel(modelReq, defaultUser);
     }
@@ -168,7 +175,7 @@ public class S2EcomDemo extends S2BaseDemo {
     private ModelResp addProductModel(DomainResp domain, DatabaseResp database) throws Exception {
         ModelReq modelReq = new ModelReq();
         modelReq.setName("商品");
-        modelReq.setBizName("products");
+        modelReq.setBizName("mall_products");
         modelReq.setDescription("商品信息表");
         modelReq.setDatabaseId(database.getId());
         modelReq.setDomainId(domain.getId());
@@ -194,7 +201,7 @@ public class S2EcomDemo extends S2BaseDemo {
         modelDetail.setMeasures(measures);
 
         modelDetail.setQueryType("sql_query");
-        modelDetail.setSqlQuery("select * from products");
+        modelDetail.setSqlQuery("select * from mall_products");
         modelReq.setModelDetail(modelDetail);
         return modelService.createModel(modelReq, defaultUser);
     }
@@ -202,7 +209,7 @@ public class S2EcomDemo extends S2BaseDemo {
     private ModelResp addOrderModel(DomainResp domain, DatabaseResp database) throws Exception {
         ModelReq modelReq = new ModelReq();
         modelReq.setName("订单");
-        modelReq.setBizName("orders");
+        modelReq.setBizName("mall_orders");
         modelReq.setDescription("订单表");
         modelReq.setDatabaseId(database.getId());
         modelReq.setDomainId(domain.getId());
@@ -216,18 +223,23 @@ public class S2EcomDemo extends S2BaseDemo {
         List<Identify> identifiers = new ArrayList<>();
         identifiers.add(new Identify("订单ID", IdentifyType.primary.name(), "order_id"));
         identifiers.add(new Identify("客户ID", IdentifyType.foreign.name(), "customer_id"));
-        identifiers.add(new Identify("商品ID", IdentifyType.foreign.name(), "product_id"));
         modelDetail.setIdentifiers(identifiers);
 
         List<Dimension> dimensions = new ArrayList<>();
-        dimensions.add(new Dimension("下单日期", "order_date", DimensionType.partition_time, 1));
-        dimensions.add(new Dimension("订单状态", "status", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("支付方式", "pay_type", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("优惠券码", "coupon_code", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("快递公司", "express_company", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("收货人", "customer_name", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("收货电话", "customer_phone", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("城市", "customer_address", DimensionType.categorical, 1));
+        dimensions.add(
+                new Dimension("order_date(下单日期)", "order_date", DimensionType.partition_time, 1));
+        dimensions.add(new Dimension("status(订单状态)", "status", DimensionType.categorical, 1));
+        dimensions.add(new Dimension("pay_type(支付方式)", "pay_type", DimensionType.categorical, 1));
+        dimensions.add(
+                new Dimension("coupon_code(优惠券码)", "coupon_code", DimensionType.categorical, 1));
+        dimensions.add(new Dimension("express_company(快递公司)", "express_company",
+                DimensionType.categorical, 1));
+        dimensions.add(
+                new Dimension("customer_name(收货人)", "customer_name", DimensionType.categorical, 1));
+        dimensions.add(new Dimension("customer_phone(收货电话)", "customer_phone",
+                DimensionType.categorical, 1));
+        dimensions.add(new Dimension("customer_address(收货地址)", "customer_address",
+                DimensionType.categorical, 1));
         modelDetail.setDimensions(dimensions);
 
         List<Measure> measures = new ArrayList<>();
@@ -238,7 +250,7 @@ public class S2EcomDemo extends S2BaseDemo {
         modelDetail.setMeasures(measures);
 
         modelDetail.setQueryType("sql_query");
-        modelDetail.setSqlQuery("select * from orders");
+        modelDetail.setSqlQuery("select * from mall_orders");
         modelReq.setModelDetail(modelDetail);
         return modelService.createModel(modelReq, defaultUser);
     }
@@ -246,7 +258,7 @@ public class S2EcomDemo extends S2BaseDemo {
     private ModelResp addOrderItemModel(DomainResp domain, DatabaseResp database) throws Exception {
         ModelReq modelReq = new ModelReq();
         modelReq.setName("订单明细");
-        modelReq.setBizName("order_items");
+        modelReq.setBizName("mall_order_items");
         modelReq.setDescription("订单明细表");
         modelReq.setDatabaseId(database.getId());
         modelReq.setDomainId(domain.getId());
@@ -271,7 +283,7 @@ public class S2EcomDemo extends S2BaseDemo {
         modelDetail.setMeasures(measures);
 
         modelDetail.setQueryType("sql_query");
-        modelDetail.setSqlQuery("select * from order_items");
+        modelDetail.setSqlQuery("select * from mall_order_items");
         modelReq.setModelDetail(modelDetail);
         return modelService.createModel(modelReq, defaultUser);
     }
@@ -332,7 +344,7 @@ public class S2EcomDemo extends S2BaseDemo {
         agent.setStatus(1);
         agent.setEnableSearch(1);
         agent.setExamples(Lists.newArrayList("最近一个月销售额是多少", "哪个城市订单最多", "微信支付占比多少", "退款订单有哪些",
-                "优惠券使用率排名", "最近一周发货排行"));
+                "优惠券使用率排名", "发货排行"));
 
         ToolConfig toolConfig = new ToolConfig();
         DatasetTool datasetTool = new DatasetTool();
