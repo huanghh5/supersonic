@@ -22,6 +22,7 @@ type Props = {
   isSimpleMode?: boolean;
   onExportData?: () => void;
   onReExecute?: (queryId: number) => void;
+  onDelete?: (queryId: number) => void;
 };
 
 const Tools: React.FC<Props> = ({

@@ -225,6 +225,9 @@ public class SqlSelectHelper {
     public static Select getSelect(String sql) {
         Statement statement = null;
         try {
+            // JSqlParser 4.9不支持Unicode运算符和全角符号，需先替换
+            sql = sql.replace("\u2265", ">=").replace("\u2264", "<=").replace("\uff08", "(")
+                    .replace("\uff09", ")").replace("\uff0c", ",");
             statement = CCJSqlParserUtil.parse(sql);
         } catch (JSQLParserException e) {
             log.error("parse error, sql:{}", sql, e);

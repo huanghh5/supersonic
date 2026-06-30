@@ -3,8 +3,11 @@ packages:
   - 'packages/*'
   - 'apps/*'
 allowBuilds:
-  core-js: set this to true or false
-  core-js-pure: set this to true or false
-  es5-ext: set this to true or false
-  esbuild: set this to true or false
-  puppeteer-core: set this to true or false
+  core-js: true
+  core-js-pure: true
+  es5-ext: true
+  esbuild: true
+  puppeteer-core: true
+onlyBuiltDependenciesFile: ''
+overrides:
+  supersonic-chat-sdk: link:packages/chat-sdk

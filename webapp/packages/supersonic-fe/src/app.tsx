@@ -17,6 +17,9 @@ import AppPage from './pages/index';
 
 const replaceRoute = '/';
 
+// 模块级变量：缓存用户信息供 patchRoutes 使用
+let _cachedCurrentUser: any;
+
 const getRunningEnv = async () => {
   try {
     const response = await fetch(`${publicPath}supersonic.config.json`);
@@ -73,6 +76,8 @@ export async function getInitialState(): Promise<{
     currentUser,
   });
 
+  _cachedCurrentUser = currentUser;
+
   return {
     fetchUserInfo,
     currentUser,
@@ -81,29 +86,21 @@ export async function getInitialState(): Promise<{
   };
 }
 
-// export async function patchRoutes({ routes }) {
-//   const config = await getRunningEnv();
-//   if (config && config.env) {
-//     window.RUNNING_ENV = config.env;
-//     const { env } = config;
-//     const target = routes[0].routes;
-//     if (env) {
-//       const envRoutes = traverseRoutes(target, env);
-//       // 清空原本route;
-//       target.splice(0, 99);
-//       // 写入根据环境转换过的的route
-//       target.push(...envRoutes);
-//     }
-//   } else {
-//     const target = routes[0].routes;
-//     // start-standalone模式不存在env，在此模式下不显示chatSetting
-//     const envRoutes = target.filter((item: any) => {
-//       return !['chatSetting'].includes(item.name);
-//     });
-//     target.splice(0, 99);
-//     target.push(...envRoutes);
-//   }
-// }
+// 非管理员过滤管理页面路由（在路由生效前直接删除无权限路由）
+const ADMIN_PATHS = ['/agent', '/plugin', '/model', '/metric', '/tag', '/database', '/llm', '/system'];
+
+export async function patchRoutes({ routes }: { routes: any[] }) {
+  const isSuperAdmin = _cachedCurrentUser?.superAdmin;
+  if (isSuperAdmin) return;
+  const rootRoutes = routes[0]?.routes || routes;
+  const filtered = rootRoutes.filter((r: any) => !ADMIN_PATHS.some((p: string) => r.path?.startsWith(p)));
+  if (routes[0]?.routes) {
+    routes[0].routes = filtered;
+  } else {
+    routes.length = 0;
+    routes.push(...filtered);
+  }
+}
 
 export function onRouteChange() {
   setTimeout(() => {
@@ -114,8 +111,9 @@ export function onRouteChange() {
   }, 100);
 }
 
-export const layout: RunTimeLayoutConfig = (params) => {
+export const layout: RunTimeLayoutConfig = (params: any) => {
   const { initialState } = params as any;
+
   return {
     onMenuHeaderClick: (e) => {
       e.preventDefault();

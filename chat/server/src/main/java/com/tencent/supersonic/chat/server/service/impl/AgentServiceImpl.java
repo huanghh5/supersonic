@@ -163,7 +163,10 @@ public class AgentServiceImpl extends ServiceImpl<AgentDOMapper, AgentDO> implem
                 JsonUtil.toMap(agentDO.getChatModelConfig(), String.class, ChatApp.class));
         agent.setVisualConfig(JsonUtil.toObject(agentDO.getVisualConfig(), VisualConfig.class));
         agent.getChatAppConfig().values().forEach(c -> {
-            if (c.isEnable()) {// 优化，减少访问数据库的次数
+            // 对所有 ChatApp 填充 chatModelConfig，
+            // 因为即使 ChatApp 本身未启用，其他组件（如 EmbeddingMatchStrategy）
+            // 也可能借用其 chatModelConfig 来创建 LLM 实例
+            if (c.getChatModelId() != null) {
                 ChatModel chatModel = chatModelService.getChatModel(c.getChatModelId());
                 if (Objects.nonNull(chatModel)) {
                     c.setChatModelConfig(chatModel.getConfig());

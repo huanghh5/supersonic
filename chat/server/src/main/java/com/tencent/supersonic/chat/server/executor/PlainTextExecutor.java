@@ -12,10 +12,10 @@ import com.tencent.supersonic.common.util.ChatAppManager;
 import com.tencent.supersonic.common.util.ContextUtils;
 import com.tencent.supersonic.headless.api.pojo.response.QueryState;
 import dev.langchain4j.data.message.AiMessage;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
-import dev.langchain4j.model.output.Response;
 import dev.langchain4j.provider.ModelProvider;
 
 import java.util.Collections;
@@ -53,14 +53,13 @@ public class PlainTextExecutor implements ChatQueryExecutor {
         String promptStr = String.format(chatApp.getPrompt(), getHistoryInputs(executeContext),
                 executeContext.getRequest().getQueryText());
         Prompt prompt = PromptTemplate.from(promptStr).apply(Collections.EMPTY_MAP);
-        ChatLanguageModel chatLanguageModel =
-                ModelProvider.getChatModel(chatApp.getChatModelConfig());
-        Response<AiMessage> response = chatLanguageModel.generate(prompt.toUserMessage());
+        ChatModel chatModel = ModelProvider.getChatModel(chatApp.getChatModelConfig());
+        ChatResponse response = chatModel.chat(prompt.toUserMessage());
 
         QueryResult result = new QueryResult();
         result.setQueryState(QueryState.SUCCESS);
         result.setQueryMode(executeContext.getParseInfo().getQueryMode());
-        result.setTextResult(response.content().text());
+        result.setTextResult(response.aiMessage().text());
 
         return result;
     }

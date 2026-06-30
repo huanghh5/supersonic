@@ -137,7 +137,7 @@ public class MapFilter {
 
     public static void filterInExactMatch(List<SchemaElementMatch> matches) {
         Map<String, List<SchemaElementMatch>> fullMatches =
-                matches.stream().filter(schemaElementMatch -> schemaElementMatch.isFullMatched())
+                matches.stream().filter(m -> m.isFullMatched() && m.getWord() != null)
                         .collect(Collectors.groupingBy(SchemaElementMatch::getWord));
         Set<String> keys = new HashSet<>(fullMatches.keySet());
         for (String key1 : keys) {

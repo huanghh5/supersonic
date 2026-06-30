@@ -3,11 +3,11 @@ package dev.langchain4j.model.dify;
 import com.tencent.supersonic.common.util.AESEncryptionUtil;
 import com.tencent.supersonic.common.util.DifyClient;
 import com.tencent.supersonic.common.util.DifyResult;
-import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
-import dev.langchain4j.model.chat.ChatLanguageModel;
-import dev.langchain4j.model.output.Response;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import lombok.Builder;
 import lombok.Setter;
 
@@ -16,9 +16,8 @@ import java.util.List;
 import static dev.langchain4j.internal.Utils.getOrDefault;
 import static dev.langchain4j.internal.Utils.isNullOrEmpty;
 import static dev.langchain4j.internal.ValidationUtils.ensureNotEmpty;
-import static java.util.Collections.singletonList;
 
-public class DifyAiChatModel implements ChatLanguageModel {
+public class DifyAiChatModel implements ChatModel {
 
     private static final String CONTENT_TYPE_JSON = "application/json";
 
@@ -54,36 +53,14 @@ public class DifyAiChatModel implements ChatLanguageModel {
     }
 
     @Override
-    public String generate(String message) {
-        DifyResult difyResult = this.difyClient.generate(message, this.getUserName());
-        return difyResult.getAnswer();
-    }
-
-    @Override
-    public Response<AiMessage> generate(List<ChatMessage> messages) {
-        return generate(messages, (ToolSpecification) null);
-    }
-
-    @Override
-    public Response<AiMessage> generate(List<ChatMessage> messages,
-            List<ToolSpecification> toolSpecifications) {
+    public ChatResponse chat(ChatRequest chatRequest) {
+        List<ChatMessage> messages = chatRequest.messages();
         ensureNotEmpty(messages, "messages");
         DifyResult difyResult =
                 this.difyClient.generate(messages.get(0).toString(), this.getUserName());
         System.out.println(difyResult.toString());
-
-        if (!isNullOrEmpty(toolSpecifications)) {
-            // TODO
-        }
-
-        return Response.from(AiMessage.from(difyResult.getAnswer()));
-    }
-
-    @Override
-    public Response<AiMessage> generate(List<ChatMessage> messages,
-            ToolSpecification toolSpecification) {
-        return generate(messages,
-                toolSpecification != null ? singletonList(toolSpecification) : null);
+        AiMessage aiMessage = AiMessage.from(difyResult.getAnswer());
+        return ChatResponse.builder().aiMessage(aiMessage).build();
     }
 
     public String getUserName() {

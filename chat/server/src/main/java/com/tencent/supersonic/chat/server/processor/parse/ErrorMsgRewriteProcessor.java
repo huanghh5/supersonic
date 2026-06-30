@@ -7,10 +7,10 @@ import com.tencent.supersonic.common.util.ChatAppManager;
 import com.tencent.supersonic.headless.api.pojo.response.ParseResp;
 import com.tencent.supersonic.headless.server.utils.ModelConfigHelper;
 import dev.langchain4j.data.message.AiMessage;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
-import dev.langchain4j.model.output.Response;
 import dev.langchain4j.provider.ModelProvider;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -71,10 +71,10 @@ public class ErrorMsgRewriteProcessor implements ParseResultProcessor {
         variables.put("examples", exampleStr);
 
         Prompt prompt = PromptTemplate.from(chatApp.getPrompt()).apply(variables);
-        ChatLanguageModel chatLanguageModel =
+        ChatModel chatModel =
                 ModelProvider.getChatModel(ModelConfigHelper.getChatModelConfig(chatApp));
-        Response<AiMessage> response = chatLanguageModel.generate(prompt.toUserMessage());
-        String rewrittenMsg = response.content().text();
+        ChatResponse response = chatModel.chat(prompt.toUserMessage());
+        String rewrittenMsg = response.aiMessage().text();
         parseContext.getResponse().setErrorMsg(rewrittenMsg);
         parseContext.getResponse().setState(ParseResp.ParseState.FAILED);
         keyPipelineLog.info("ErrorMessageProcessor modelReq:\n{} \nmodelResp:\n{}", prompt.text(),

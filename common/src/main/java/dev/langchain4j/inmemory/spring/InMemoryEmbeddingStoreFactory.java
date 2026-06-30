@@ -61,7 +61,8 @@ public class InMemoryEmbeddingStoreFactory extends BaseEmbeddingStoreFactory {
                     && !collectionName.equals(embeddingConfig.getMetaCollectionName())
                     && !collectionName.equals(embeddingConfig.getText2sqlCollectionName())) {
                 embeddingStore = InMemoryEmbeddingStore.fromFile(filePath);
-                embeddingStore.entries = new CopyOnWriteArraySet<>(embeddingStore.entries);
+                // TODO: 1.x InMemoryEmbeddingStore.entries 不是 public，去重逻辑需用其他方式实现
+                // embeddingStore.entries = new CopyOnWriteArraySet<>(embeddingStore.entries);
                 log.info("embeddingStore reload from file:{}", filePath);
             }
         } catch (Exception e) {

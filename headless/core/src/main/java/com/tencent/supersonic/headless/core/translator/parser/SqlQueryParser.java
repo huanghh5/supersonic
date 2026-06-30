@@ -46,10 +46,10 @@ public class SqlQueryParser implements QueryParser {
         // build ontologyQuery
         SqlQuery sqlQuery = queryStatement.getSqlQuery();
         List<String> queryFields = SqlSelectHelper.getAllSelectFields(sqlQuery.getSql());
-        Set<String> queryAliases = SqlSelectHelper.getAliasFields(sqlQuery.getSql());
+        // SqlSelectHelper.getAllSelectFields 已内部处理别名过滤，无需再 removeAll
+        // 当 LLM 生成 SUM(字段名) AS "字段名"（别名==字段名）时，removeAll 会误删真实字段
         List<Pair<String, String>> ontologyMetricsDimensionsAndBizName =
                 Collections.synchronizedList(new ArrayList<>());
-        queryFields.removeAll(queryAliases);
         Ontology ontology = queryStatement.getOntology();
         OntologyQuery ontologyQuery = buildOntologyQuery(ontology, queryFields);
         Set<String> queryFieldsSet = new HashSet<>(queryFields);

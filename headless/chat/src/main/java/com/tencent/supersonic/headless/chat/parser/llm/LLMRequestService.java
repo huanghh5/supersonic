@@ -143,6 +143,20 @@ public class LLMRequestService {
                 element -> SchemaElementType.DIMENSION.equals(element.getElement().getType()))
                 .map(SchemaElementMatch::getElement).collect(Collectors.toList());
 
+        // 兄弟维度补全：当某个模型有维度被匹配时，补充同模型的其他维度
+        Set<Long> matchedModelIds = dimensionElements.stream().map(SchemaElement::getModel)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        if (!matchedModelIds.isEmpty()) {
+            Set<Long> existingIds = dimensionElements.stream().map(SchemaElement::getId)
+                    .collect(Collectors.toSet());
+            List<SchemaElement> allDimensions =
+                    queryCtx.getSemanticSchema().getDimensions(dataSetId);
+            List<SchemaElement> siblingDimensions = allDimensions.stream()
+                    .filter(d -> matchedModelIds.contains(d.getModel()))
+                    .filter(d -> !existingIds.contains(d.getId())).collect(Collectors.toList());
+            dimensionElements.addAll(siblingDimensions);
+        }
+
         return new ArrayList<>(dimensionElements);
     }
 

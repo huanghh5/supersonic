@@ -41,12 +41,14 @@ const ROUTES = [
     name: 'agent',
     component: './Agent',
     envEnableList: [ENV_KEY.CHAT],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
   },
   {
     path: '/plugin',
     name: 'plugin',
     component: './ChatPlugin',
     envEnableList: [ENV_KEY.CHAT],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
   },
   {
     path: '/model/metric/edit/:metricId',
@@ -60,6 +62,7 @@ const ROUTES = [
     component: './SemanticModel/',
     name: 'semanticModel',
     envEnableList: [ENV_KEY.SEMANTIC],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
     routes: [
       {
         path: '/model/',
@@ -132,6 +135,7 @@ const ROUTES = [
     name: 'metric',
     component: './SemanticModel/Metric',
     envEnableList: [ENV_KEY.SEMANTIC],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
     routes: [
       {
         path: '/metric',
@@ -164,6 +168,7 @@ const ROUTES = [
     name: 'tag',
     component: './SemanticModel/Insights',
     envEnableList: [ENV_KEY.SEMANTIC],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
     hideInMenu: process.env.SHOW_TAG ? false : true,
     routes: [
       {
@@ -198,12 +203,14 @@ const ROUTES = [
     name: 'database',
     component: './SemanticModel/components/Database/DatabaseTable',
     envEnableList: [ENV_KEY.SEMANTIC],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
   },
   {
     path: '/llm',
     name: 'llm',
     component: './SemanticModel/components/LLM/LlmTable',
     envEnableList: [ENV_KEY.SEMANTIC],
+    access: ROUTE_AUTH_CODES.SYSTEM_ADMIN,
   },
   {
     path: '/system',
@@ -213,7 +220,7 @@ const ROUTES = [
   },
   {
     path: '/',
-    redirect: '/model',
+    redirect: '/chat',
   },
   {
     path: '/401',

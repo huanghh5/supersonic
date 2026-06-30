@@ -151,8 +151,10 @@ public class SqlReplaceHelper {
             boolean exactReplace) {
         Select selectStatement = SqlSelectHelper.getSelect(sql);
         // alias field should not be replaced
+        // 使用 putIfAbsent 而非 put：当别名 == 字段名时（如 SUM(通信客户数) AS "通信客户数"），
+        // 不覆盖已有的 name→bizName 映射，确保表达式中的字段名能正确替换为 bizName
         Set<String> aliases = SqlSelectHelper.getAliasFields(sql);
-        aliases.forEach(alias -> fieldNameMap.put(alias, alias));
+        aliases.forEach(alias -> fieldNameMap.putIfAbsent(alias, alias));
 
         Set<Select> plainSelectList = SqlSelectHelper.getAllSelect(selectStatement);
         for (Select plainSelect : plainSelectList) {

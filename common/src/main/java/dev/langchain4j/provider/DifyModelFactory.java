@@ -3,11 +3,11 @@ package dev.langchain4j.provider;
 import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.EmbeddingModelConfig;
 import com.tencent.supersonic.common.util.AESEncryptionUtil;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.dify.DifyAiChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
@@ -20,14 +20,14 @@ public class DifyModelFactory implements ModelFactory, InitializingBean {
     public static final String DEFAULT_EMBEDDING_MODEL_NAME = "all-minilm";
 
     @Override
-    public ChatLanguageModel createChatModel(ChatModelConfig modelConfig) {
+    public ChatModel createChatModel(ChatModelConfig modelConfig) {
         return DifyAiChatModel.builder().baseUrl(modelConfig.getBaseUrl())
                 .apiKey(AESEncryptionUtil.aesDecryptECB(modelConfig.getApiKey()))
                 .modelName(modelConfig.getModelName()).timeOut(modelConfig.getTimeOut()).build();
     }
 
     @Override
-    public OpenAiStreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
+    public StreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
         throw new RuntimeException("待开发");
     }
 

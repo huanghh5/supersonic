@@ -38,7 +38,7 @@ const PieChart: React.FC<Props> = ({
     const data = queryResults || [];
     const seriesData = data.map((item, index) => {
       const value = item[metricColumnName];
-      const name = item[categoryColumnName] !== undefined ? item[categoryColumnName] : '未知';
+      const name = item[categoryColumnName] != null ? item[categoryColumnName] : '未知';
       return {
         name,
         value,

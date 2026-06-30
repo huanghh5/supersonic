@@ -58,7 +58,7 @@ const BarChart: React.FC<Props> = ({
     }
     const data = (queryResults || []);
     const xData = data.map(item =>
-      item[categoryColumnName] !== undefined ? item[categoryColumnName] : '未知'
+      item[categoryColumnName] != null ? item[categoryColumnName] : '未知'
     );
     instanceObj.setOption({
       xAxis: {

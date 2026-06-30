@@ -2,10 +2,10 @@ package dev.langchain4j.provider;
 
 import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.EmbeddingModelConfig;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.S2OnnxEmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ public class InMemoryModelFactory implements ModelFactory, InitializingBean {
     public static final String PROVIDER = "IN_MEMORY";
 
     @Override
-    public ChatLanguageModel createChatModel(ChatModelConfig modelConfig) {
+    public ChatModel createChatModel(ChatModelConfig modelConfig) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
@@ -37,7 +37,7 @@ public class InMemoryModelFactory implements ModelFactory, InitializingBean {
     }
 
     @Override
-    public OpenAiStreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
+    public StreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
         throw new RuntimeException("待开发");
     }
 

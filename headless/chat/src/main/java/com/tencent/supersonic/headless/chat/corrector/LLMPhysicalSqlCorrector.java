@@ -5,7 +5,7 @@ import com.tencent.supersonic.common.pojo.enums.AppModule;
 import com.tencent.supersonic.common.util.ChatAppManager;
 import com.tencent.supersonic.headless.api.pojo.SemanticParseInfo;
 import com.tencent.supersonic.headless.chat.ChatQueryContext;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.model.output.structured.Description;
@@ -71,10 +71,8 @@ public class LLMPhysicalSqlCorrector extends BaseSemanticCorrector {
             return;
         }
 
-        ChatLanguageModel chatLanguageModel =
-                ModelProvider.getChatModel(chatApp.getChatModelConfig());
-        PhysicalSqlExtractor extractor =
-                AiServices.create(PhysicalSqlExtractor.class, chatLanguageModel);
+        ChatModel chatModel = ModelProvider.getChatModel(chatApp.getChatModelConfig());
+        PhysicalSqlExtractor extractor = AiServices.create(PhysicalSqlExtractor.class, chatModel);
         Prompt prompt = generatePrompt(chatQueryContext.getRequest().getQueryText(),
                 semanticParseInfo, chatApp.getPrompt());
         PhysicalSql physicalSql =

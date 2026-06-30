@@ -13,7 +13,7 @@ import com.tencent.supersonic.common.pojo.User;
 import com.tencent.supersonic.common.pojo.enums.AppModule;
 import com.tencent.supersonic.common.util.ChatAppManager;
 import com.tencent.supersonic.headless.server.utils.ModelConfigHelper;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.provider.ModelProvider;
@@ -99,10 +99,10 @@ public class MemoryReviewTask {
         String promptStr = createPromptString(m, chatApp.getPrompt());
         Prompt prompt = PromptTemplate.from(promptStr).apply(Collections.EMPTY_MAP);
 
-        ChatLanguageModel chatLanguageModel =
+        ChatModel chatModel =
                 ModelProvider.getChatModel(ModelConfigHelper.getChatModelConfig(chatApp));
-        if (Objects.nonNull(chatLanguageModel)) {
-            String response = chatLanguageModel.generate(prompt.toUserMessage()).content().text();
+        if (Objects.nonNull(chatModel)) {
+            String response = chatModel.chat(prompt.toUserMessage()).aiMessage().text();
             keyPipelineLog.info("MemoryReviewTask modelReq:\n{} \nmodelResp:\n{}", promptStr,
                     response);
             processResponse(response, m);

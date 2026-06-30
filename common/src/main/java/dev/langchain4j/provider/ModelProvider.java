@@ -4,10 +4,9 @@ import com.tencent.supersonic.common.config.EmbeddingModelParameterConfig;
 import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.EmbeddingModelConfig;
 import com.tencent.supersonic.common.util.ContextUtils;
-import dev.langchain4j.model.chat.ChatLanguageModel;
-import dev.langchain4j.model.chat.StreamingChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashMap;
@@ -25,11 +24,11 @@ public class ModelProvider {
         factories.put(provider, modelFactory);
     }
 
-    public static ChatLanguageModel getChatModel() {
+    public static ChatModel getChatModel() {
         return getChatModel(null);
     }
 
-    public static ChatLanguageModel getChatModel(ChatModelConfig modelConfig) {
+    public static ChatModel getChatModel(ChatModelConfig modelConfig) {
         if (modelConfig == null || StringUtils.isBlank(modelConfig.getProvider())
                 || StringUtils.isBlank(modelConfig.getBaseUrl())) {
             modelConfig = DEMO_CHAT_MODEL;
@@ -39,11 +38,10 @@ public class ModelProvider {
             return modelFactory.createChatModel(modelConfig);
         }
 
-        throw new RuntimeException(
-                "Unsupported ChatLanguageModel provider: " + modelConfig.getProvider());
+        throw new RuntimeException("Unsupported ChatModel provider: " + modelConfig.getProvider());
     }
 
-    public static StreamingChatLanguageModel getChatStreamingModel(ChatModelConfig modelConfig) {
+    public static StreamingChatModel getChatStreamingModel(ChatModelConfig modelConfig) {
         if (modelConfig == null || StringUtils.isBlank(modelConfig.getProvider())
                 || StringUtils.isBlank(modelConfig.getBaseUrl())) {
             modelConfig = DEMO_CHAT_MODEL;
@@ -54,7 +52,7 @@ public class ModelProvider {
         }
 
         throw new RuntimeException(
-                "Unsupported ChatLanguageModel provider: " + modelConfig.getProvider());
+                "Unsupported StreamingChatModel provider: " + modelConfig.getProvider());
     }
 
     public static EmbeddingModel getEmbeddingModel() {

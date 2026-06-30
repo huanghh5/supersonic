@@ -154,6 +154,9 @@ public abstract class RuleSemanticQuery extends BaseSemanticQuery {
             }
             if (entry.getValue().size() == 1) {
                 SchemaElementMatch schemaMatch = entry.getValue().get(0);
+                if (schemaMatch.getWord() == null) {
+                    continue;
+                }
                 QueryFilter dimensionFilter = new QueryFilter();
                 dimensionFilter.setValue(schemaMatch.getWord());
                 dimensionFilter.setBizName(dimension.getBizName());
@@ -164,7 +167,11 @@ public abstract class RuleSemanticQuery extends BaseSemanticQuery {
             } else {
                 QueryFilter dimensionFilter = new QueryFilter();
                 List<String> values = new ArrayList<>();
-                entry.getValue().forEach(i -> values.add(i.getWord()));
+                entry.getValue().forEach(i -> {
+                    if (i.getWord() != null) {
+                        values.add(i.getWord());
+                    }
+                });
                 dimensionFilter.setValue(values);
                 dimensionFilter.setBizName(dimension.getBizName());
                 dimensionFilter.setName(dimension.getName());

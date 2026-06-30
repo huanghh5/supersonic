@@ -46,5 +46,47 @@
         "sideInfo": "CurrentDate=[2023-09-15],DomainTerms=[<忠实用户 COMMENT '一段时间内总访问次数大于100的用户'>]",
         "dbSchema": "DatabaseType=[h2], Table=[超音数产品], PartitionTimeField=[数据日期 FORMAT 'yyyy-MM-dd'], Metrics=[<访问次数 ALIAS 'pv' COMMENT '一段时间内用户的访问次数' AGGREGATE 'SUM'>], Dimensions=[<用户>,<数据日期>], Values=[]",
         "sql": "SELECT 用户 FROM 超音数产品 WHERE 数据日期 >= '2023-09-01' AND 数据日期 <= '2023-09-15' GROUP BY 用户 HAVING SUM(访问次数) > 100"
+    },
+    {
+        "question": "招牌菜销量排名",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<数量 AGGREGATE 'SUM'>, <明细金额 AGGREGATE 'SUM'>], Dimensions=[<菜品名称>, <是否招牌 COMMENT 'true表示招牌菜'>, <菜系>], Values=[<是否招牌='true'>]",
+        "sql": "SELECT 菜品名称, SUM(数量) AS 销量 FROM 餐饮订单数据集 WHERE 是否招牌 = true GROUP BY 菜品名称 ORDER BY 销量 DESC"
+    },
+    {
+        "question": "各菜系的订单数量",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<明细金额 AGGREGATE 'SUM'>], Dimensions=[<菜系>, <下单时间 FORMAT 'yyyy-MM-dd'>, <支付方式>], Values=[]",
+        "sql": "SELECT 菜系, COUNT(订单ID) AS 订单数量 FROM 餐饮订单数据集 GROUP BY 菜系 ORDER BY 订单数量 DESC"
+    },
+    {
+        "question": "哪个菜系点单最多",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<数量 AGGREGATE 'SUM'>], Dimensions=[<菜系>], Values=[]",
+        "sql": "SELECT 菜系, COUNT(订单ID) AS 点单数量 FROM 餐饮订单数据集 GROUP BY 菜系 ORDER BY 点单数量 DESC LIMIT 1"
+    },
+    {
+        "question": "各支付方式的订单金额占比",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<实付金额 AGGREGATE 'SUM'>], Dimensions=[<支付方式>], Values=[]",
+        "sql": "SELECT 支付方式, SUM(实付金额) AS 总金额 FROM 餐饮订单数据集 GROUP BY 支付方式 ORDER BY 总金额 DESC"
+    },
+    {
+        "question": "辣菜和非辣菜的销量对比",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<数量 AGGREGATE 'SUM'>], Dimensions=[<是否辣菜 COMMENT 'true表示辣菜'>, <菜品名称>], Values=[]",
+        "sql": "SELECT 是否辣菜, SUM(数量) AS 销量 FROM 餐饮订单数据集 GROUP BY 是否辣菜 ORDER BY 销量 DESC"
+    },
+    {
+        "question": "各区域餐桌使用率",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<实付金额 AGGREGATE 'SUM'>], Dimensions=[<区域>], Values=[]",
+        "sql": "SELECT 区域, COUNT(订单ID) AS 使用次数 FROM 餐饮订单数据集 GROUP BY 区域 ORDER BY 使用次数 DESC"
+    },
+    {
+        "question": "服务员业绩排行",
+        "sideInfo": "CurrentDate=[2025-06-01]",
+        "dbSchema": "DatabaseType=[postgresql], Table=[餐饮订单数据集], Metrics=[<实付金额 AGGREGATE 'SUM'>], Dimensions=[<服务员>], Values=[]",
+        "sql": "SELECT 服务员, SUM(实付金额) AS 业绩 FROM 餐饮订单数据集 GROUP BY 服务员 ORDER BY 业绩 DESC"
     }
 ]

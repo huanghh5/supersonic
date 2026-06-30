@@ -219,7 +219,10 @@ public class S2CateringDemo extends S2BaseDemo {
         dimensions.add(new Dimension("菜系", "category", DimensionType.categorical, 1));
         dimensions.add(new Dimension("分类", "sub_category", DimensionType.categorical, 1));
         dimensions.add(new Dimension("是否辣菜", "is_spicy", DimensionType.categorical, 1));
-        dimensions.add(new Dimension("是否招牌", "is_signature", DimensionType.categorical, 1));
+        Dimension signatureDim =
+                new Dimension("是否招牌", "is_signature", DimensionType.categorical, 1);
+        signatureDim.setDescription("true表示招牌菜，查询招牌菜时用此字段做筛选条件");
+        dimensions.add(signatureDim);
         dimensions.add(new Dimension("状态", "status", DimensionType.categorical, 1));
         modelDetail.setDimensions(dimensions);
 
@@ -294,7 +297,11 @@ public class S2CateringDemo extends S2BaseDemo {
         identifiers.add(new Identify("菜品ID", IdentifyType.foreign.name(), "dish_id"));
         modelDetail.setIdentifiers(identifiers);
 
-        modelDetail.setDimensions(new ArrayList<>());
+        modelDetail.setDimensions(
+                Lists.newArrayList(new Dimension("菜品名称", "dish_name", DimensionType.categorical, 1),
+                        new Dimension("菜系", "category", DimensionType.categorical, 1),
+                        new Dimension("是否招牌", "is_signature", DimensionType.categorical, 1),
+                        new Dimension("是否辣菜", "is_spicy", DimensionType.categorical, 1)));
 
         List<Measure> measures = new ArrayList<>();
         measures.add(new Measure("数量", "quantity", AggOperatorEnum.SUM.name(), 1));

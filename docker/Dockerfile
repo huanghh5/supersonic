@@ -1,25 +1,36 @@
 FROM eclipse-temurin:21-jre
 
-# Set the working directory in the container
 WORKDIR /usr/src/app
 
-# Argument to pass in the supersonic version at build time
 ARG SUPERSONIC_VERSION
 
-# Copy the pre-extracted supersonic standalone directory
-COPY assembly/build/supersonic-standalone-${SUPERSONIC_VERSION} ./supersonic-standalone-${SUPERSONIC_VERSION}
+# Copy and extract backend tar.gz inside Docker (avoids Windows tar issues)
+COPY launchers/standalone/target/launchers-standalone-${SUPERSONIC_VERSION}-bin.tar.gz /tmp/
+RUN mkdir -p /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION} && \
+    tar xzf /tmp/launchers-standalone-${SUPERSONIC_VERSION}-bin.tar.gz \
+        -C /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION} \
+        --strip-components=1 && \
+    rm /tmp/launchers-standalone-${SUPERSONIC_VERSION}-bin.tar.gz
 
-# Create a symbolic link to the supersonic installation directory
-RUN ln -s /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION} /usr/src/app/supersonic-standalone-latest
+# Remove old webapp from backend build, then extract fresh webapp
+RUN rm -rf /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION}/conf/webapp
+COPY webapp/supersonic-webapp.tar.gz /tmp/
+RUN cd /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION}/conf && \
+    tar xzf /tmp/supersonic-webapp.tar.gz && \
+    mv supersonic-webapp webapp && \
+    echo '{"env": ""}' > webapp/supersonic.config.json && \
+    rm /tmp/supersonic-webapp.tar.gz
 
-# Set the working directory to the supersonic installation directory
+RUN ln -s /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION} \
+    /usr/src/app/supersonic-standalone-latest
+
 WORKDIR /usr/src/app/supersonic-standalone-${SUPERSONIC_VERSION}
 
-# Fix Windows line endings in shell scripts
-RUN sed -i 's/\r$//' bin/*.sh
+# Fix line endings, set permissions, and configure JAVA_HOME
+RUN sed -i 's/\r$//' bin/*.sh && \
+    chmod +x bin/*.sh && \
+    echo 'export JAVA_HOME=/opt/java/openjdk' >> bin/supersonic-env.sh
 
-# Expose the default port
 EXPOSE 9080
-# Command to run the supersonic daemon
-RUN chmod +x bin/supersonic-daemon.sh
+
 CMD ["bash", "-c", "bin/supersonic-daemon.sh restart standalone ${S2_DB_TYPE} && tail -f /dev/null"]

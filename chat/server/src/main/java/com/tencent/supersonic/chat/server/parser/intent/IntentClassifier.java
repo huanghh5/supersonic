@@ -2,6 +2,7 @@ package com.tencent.supersonic.chat.server.parser.intent;
 
 import com.tencent.supersonic.chat.server.agent.Agent;
 import com.tencent.supersonic.common.pojo.ChatApp;
+import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.enums.AppModule;
 import com.tencent.supersonic.common.util.ChatAppManager;
 import com.tencent.supersonic.common.util.ContextUtils;
@@ -10,10 +11,10 @@ import com.tencent.supersonic.headless.api.pojo.SemanticSchema;
 import com.tencent.supersonic.headless.server.service.SchemaService;
 import com.tencent.supersonic.headless.server.utils.ModelConfigHelper;
 import dev.langchain4j.data.message.AiMessage;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
-import dev.langchain4j.model.output.Response;
 import dev.langchain4j.provider.ModelProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -55,8 +56,9 @@ public class IntentClassifier {
             + "\n\n#规则: 只返回一个字母 A、B、C 或 D，不要任何解释。" + "\n#分类: ";
 
     public IntentClassifier() {
-        ChatAppManager.register(APP_KEY, ChatApp.builder().prompt(INSTRUCTION).name("意图分类器")
-                .appModule(AppModule.CHAT).description("通过大模型对用户输入进行四类意图分类").enable(true).build());
+        ChatAppManager.register(APP_KEY,
+                ChatApp.builder().prompt(INSTRUCTION).name("意图分类器").appModule(AppModule.CHAT)
+                        .description("通过大模型对用户输入进行四类意图分类").enable(true).chatModelId(1).build());
     }
 
     /**
@@ -94,10 +96,17 @@ public class IntentClassifier {
      * 调用 LLM 获取分类结果。protected 以便单元测试重写模拟 LLM 返回。
      */
     protected String invokeLLM(ChatApp chatApp, Prompt prompt) {
-        ChatLanguageModel chatLanguageModel =
-                ModelProvider.getChatModel(ModelConfigHelper.getChatModelConfig(chatApp));
-        Response<AiMessage> response = chatLanguageModel.generate(prompt.toUserMessage());
-        return response.content().text();
+        ChatModelConfig modelConfig = ModelConfigHelper.getChatModelConfig(chatApp);
+        ChatModel chatModel;
+        if (modelConfig != null) {
+            chatModel = ModelProvider.getChatModel(modelConfig);
+        } else {
+            // fallback: ChatApp 未绑定模型时，直接用系统默认模型
+            log.warn("IntentClassifier ChatApp 未绑定 chatModelId，使用系统默认模型");
+            chatModel = ModelProvider.getChatModel();
+        }
+        ChatResponse response = chatModel.chat(prompt.toUserMessage());
+        return response.aiMessage().text();
     }
 
     /**

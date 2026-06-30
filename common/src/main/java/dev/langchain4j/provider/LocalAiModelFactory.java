@@ -2,11 +2,11 @@ package dev.langchain4j.provider;
 
 import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.EmbeddingModelConfig;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.localai.LocalAiChatModel;
 import dev.langchain4j.model.localai.LocalAiEmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +19,7 @@ public class LocalAiModelFactory implements ModelFactory, InitializingBean {
     public static final String DEFAULT_MODEL_NAME = "ggml-gpt4all-j";
 
     @Override
-    public ChatLanguageModel createChatModel(ChatModelConfig modelConfig) {
+    public ChatModel createChatModel(ChatModelConfig modelConfig) {
         return LocalAiChatModel.builder().baseUrl(modelConfig.getBaseUrl())
                 .modelName(modelConfig.getModelName()).temperature(modelConfig.getTemperature())
                 .timeout(Duration.ofSeconds(modelConfig.getTimeOut())).topP(modelConfig.getTopP())
@@ -29,7 +29,7 @@ public class LocalAiModelFactory implements ModelFactory, InitializingBean {
     }
 
     @Override
-    public OpenAiStreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
+    public StreamingChatModel createChatStreamingModel(ChatModelConfig modelConfig) {
         throw new RuntimeException("待开发");
     }
 

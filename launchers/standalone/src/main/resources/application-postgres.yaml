@@ -15,7 +15,7 @@ spring:
 
 s2:
   demo:
-    names: S2SmallTalkDemo,S2EcomDemo,S2CateringDemo
+    names: S2SmallTalkDemo,S2EcomDemo,S2CateringDemo,S2MarketKpiDemo
   embedding:
     store:
       provider: PGVECTOR

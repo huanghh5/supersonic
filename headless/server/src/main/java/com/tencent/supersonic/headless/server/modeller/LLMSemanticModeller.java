@@ -1,7 +1,6 @@
 package com.tencent.supersonic.headless.server.modeller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tencent.supersonic.common.config.ChatModel;
 import com.tencent.supersonic.common.pojo.ChatApp;
 import com.tencent.supersonic.common.pojo.ChatModelConfig;
 import com.tencent.supersonic.common.pojo.enums.AppModule;
@@ -12,7 +11,7 @@ import com.tencent.supersonic.common.util.JsonUtil;
 import com.tencent.supersonic.headless.api.pojo.DbSchema;
 import com.tencent.supersonic.headless.api.pojo.ModelSchema;
 import com.tencent.supersonic.headless.api.pojo.request.ModelBuildReq;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.provider.ModelProvider;
@@ -92,11 +91,12 @@ public class LLMSemanticModeller implements SemanticModeller {
                 .collect(Collectors.toList());
     }
 
-    private ChatLanguageModel getChatModel(ModelBuildReq modelBuildReq) {
+    private ChatModel getChatModel(ModelBuildReq modelBuildReq) {
         ChatModelConfig chatModelConfig = modelBuildReq.getChatModelConfig();
         if (chatModelConfig == null) {
             ChatModelService chatModelService = ContextUtils.getBean(ChatModelService.class);
-            ChatModel chatModel = chatModelService.getChatModel(modelBuildReq.getChatModelId());
+            com.tencent.supersonic.common.config.ChatModel chatModel =
+                    chatModelService.getChatModel(modelBuildReq.getChatModelId());
             chatModelConfig = chatModel.getConfig();
         }
         return ModelProvider.getChatModel(chatModelConfig);

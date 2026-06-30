@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  supersonic-chat-sdk: link:packages/chat-sdk
+
 importers:
 
   .:
@@ -433,7 +436,7 @@ importers:
         specifier: ^15.3.2
         version: 15.8.2
       supersonic-chat-sdk:
-        specifier: workspace:*
+        specifier: link:../chat-sdk
         version: link:../chat-sdk
       supersonic-insights-flow-components:
         specifier: ^1.4.9
