@@ -12,7 +12,7 @@ SET idle_in_transaction_session_timeout = 0;
 SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
+
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
@@ -26,7 +26,7 @@ SET default_table_access_method = heap;
 -- Name: customers; Type: TABLE; Schema: public; Owner: supersonic_user
 --
 
-CREATE TABLE public.mall_customers (
+CREATE TABLE mall_customers (
     customer_id integer NOT NULL,
     customer_name character varying(100) NOT NULL,
     gender character varying(10),
@@ -36,13 +36,13 @@ CREATE TABLE public.mall_customers (
 );
 
 
-ALTER TABLE public.mall_customers OWNER TO supersonic_user;
+ALTER TABLE mall_customers OWNER TO supersonic_user;
 
 --
 -- Name: mall_customers_customer_id_seq; Type: SEQUENCE; Schema: public; Owner: supersonic_user
 --
 
-CREATE SEQUENCE public.mall_customers_customer_id_seq
+CREATE SEQUENCE mall_customers_customer_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -51,20 +51,20 @@ CREATE SEQUENCE public.mall_customers_customer_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.mall_customers_customer_id_seq OWNER TO supersonic_user;
+ALTER SEQUENCE mall_customers_customer_id_seq OWNER TO supersonic_user;
 
 --
 -- Name: mall_customers_customer_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: supersonic_user
 --
 
-ALTER SEQUENCE public.mall_customers_customer_id_seq OWNED BY public.mall_customers.customer_id;
+ALTER SEQUENCE mall_customers_customer_id_seq OWNED BY mall_customers.customer_id;
 
 
 --
 -- Name: order_items; Type: TABLE; Schema: public; Owner: supersonic_user
 --
 
-CREATE TABLE public.mall_order_items (
+CREATE TABLE mall_order_items (
     item_id integer NOT NULL,
     order_id integer NOT NULL,
     product_id integer NOT NULL,
@@ -73,13 +73,13 @@ CREATE TABLE public.mall_order_items (
 );
 
 
-ALTER TABLE public.mall_order_items OWNER TO supersonic_user;
+ALTER TABLE mall_order_items OWNER TO supersonic_user;
 
 --
 -- Name: mall_order_items_item_id_seq; Type: SEQUENCE; Schema: public; Owner: supersonic_user
 --
 
-CREATE SEQUENCE public.mall_order_items_item_id_seq
+CREATE SEQUENCE mall_order_items_item_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -88,20 +88,20 @@ CREATE SEQUENCE public.mall_order_items_item_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.mall_order_items_item_id_seq OWNER TO supersonic_user;
+ALTER SEQUENCE mall_order_items_item_id_seq OWNER TO supersonic_user;
 
 --
 -- Name: mall_order_items_item_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: supersonic_user
 --
 
-ALTER SEQUENCE public.mall_order_items_item_id_seq OWNED BY public.mall_order_items.item_id;
+ALTER SEQUENCE mall_order_items_item_id_seq OWNED BY mall_order_items.item_id;
 
 
 --
 -- Name: orders; Type: TABLE; Schema: public; Owner: supersonic_user
 --
 
-CREATE TABLE public.mall_orders (
+CREATE TABLE mall_orders (
     order_id integer NOT NULL,
     order_no character varying(20) NOT NULL,
     customer_id integer NOT NULL,
@@ -124,13 +124,13 @@ CREATE TABLE public.mall_orders (
 );
 
 
-ALTER TABLE public.mall_orders OWNER TO supersonic_user;
+ALTER TABLE mall_orders OWNER TO supersonic_user;
 
 --
 -- Name: mall_orders_order_id_seq; Type: SEQUENCE; Schema: public; Owner: supersonic_user
 --
 
-CREATE SEQUENCE public.mall_orders_order_id_seq
+CREATE SEQUENCE mall_orders_order_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -139,20 +139,20 @@ CREATE SEQUENCE public.mall_orders_order_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.mall_orders_order_id_seq OWNER TO supersonic_user;
+ALTER SEQUENCE mall_orders_order_id_seq OWNER TO supersonic_user;
 
 --
 -- Name: mall_orders_order_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: supersonic_user
 --
 
-ALTER SEQUENCE public.mall_orders_order_id_seq OWNED BY public.mall_orders.order_id;
+ALTER SEQUENCE mall_orders_order_id_seq OWNED BY mall_orders.order_id;
 
 
 --
 -- Name: products; Type: TABLE; Schema: public; Owner: supersonic_user
 --
 
-CREATE TABLE public.mall_products (
+CREATE TABLE mall_products (
     product_id integer NOT NULL,
     product_name character varying(200) NOT NULL,
     category character varying(50) NOT NULL,
@@ -161,13 +161,13 @@ CREATE TABLE public.mall_products (
 );
 
 
-ALTER TABLE public.mall_products OWNER TO supersonic_user;
+ALTER TABLE mall_products OWNER TO supersonic_user;
 
 --
 -- Name: mall_products_product_id_seq; Type: SEQUENCE; Schema: public; Owner: supersonic_user
 --
 
-CREATE SEQUENCE public.mall_products_product_id_seq
+CREATE SEQUENCE mall_products_product_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -176,48 +176,48 @@ CREATE SEQUENCE public.mall_products_product_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.mall_products_product_id_seq OWNER TO supersonic_user;
+ALTER SEQUENCE mall_products_product_id_seq OWNER TO supersonic_user;
 
 --
 -- Name: mall_products_product_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: supersonic_user
 --
 
-ALTER SEQUENCE public.mall_products_product_id_seq OWNED BY public.mall_products.product_id;
+ALTER SEQUENCE mall_products_product_id_seq OWNED BY mall_products.product_id;
 
 
 --
 -- Name: customers customer_id; Type: DEFAULT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_customers ALTER COLUMN customer_id SET DEFAULT nextval('public.mall_customers_customer_id_seq'::regclass);
+ALTER TABLE ONLY mall_customers ALTER COLUMN customer_id SET DEFAULT nextval('mall_customers_customer_id_seq'::regclass);
 
 
 --
 -- Name: order_items item_id; Type: DEFAULT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_order_items ALTER COLUMN item_id SET DEFAULT nextval('public.mall_order_items_item_id_seq'::regclass);
+ALTER TABLE ONLY mall_order_items ALTER COLUMN item_id SET DEFAULT nextval('mall_order_items_item_id_seq'::regclass);
 
 
 --
 -- Name: orders order_id; Type: DEFAULT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_orders ALTER COLUMN order_id SET DEFAULT nextval('public.mall_orders_order_id_seq'::regclass);
+ALTER TABLE ONLY mall_orders ALTER COLUMN order_id SET DEFAULT nextval('mall_orders_order_id_seq'::regclass);
 
 
 --
 -- Name: products product_id; Type: DEFAULT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_products ALTER COLUMN product_id SET DEFAULT nextval('public.mall_products_product_id_seq'::regclass);
+ALTER TABLE ONLY mall_products ALTER COLUMN product_id SET DEFAULT nextval('mall_products_product_id_seq'::regclass);
 
 
 --
 -- Name: customers mall_customers_pkey; Type: CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_customers
+ALTER TABLE ONLY mall_customers
     ADD CONSTRAINT mall_customers_pkey PRIMARY KEY (customer_id);
 
 
@@ -225,7 +225,7 @@ ALTER TABLE ONLY public.mall_customers
 -- Name: order_items mall_order_items_pkey; Type: CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_order_items
+ALTER TABLE ONLY mall_order_items
     ADD CONSTRAINT mall_order_items_pkey PRIMARY KEY (item_id);
 
 
@@ -233,7 +233,7 @@ ALTER TABLE ONLY public.mall_order_items
 -- Name: orders mall_orders_order_no_key; Type: CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_orders
+ALTER TABLE ONLY mall_orders
     ADD CONSTRAINT mall_orders_order_no_key UNIQUE (order_no);
 
 
@@ -241,7 +241,7 @@ ALTER TABLE ONLY public.mall_orders
 -- Name: orders mall_orders_pkey; Type: CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_orders
+ALTER TABLE ONLY mall_orders
     ADD CONSTRAINT mall_orders_pkey PRIMARY KEY (order_id);
 
 
@@ -249,7 +249,7 @@ ALTER TABLE ONLY public.mall_orders
 -- Name: products mall_products_pkey; Type: CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_products
+ALTER TABLE ONLY mall_products
     ADD CONSTRAINT mall_products_pkey PRIMARY KEY (product_id);
 
 
@@ -257,24 +257,24 @@ ALTER TABLE ONLY public.mall_products
 -- Name: order_items mall_order_items_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_order_items
-    ADD CONSTRAINT mall_order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.mall_orders(order_id);
+ALTER TABLE ONLY mall_order_items
+    ADD CONSTRAINT mall_order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES mall_orders(order_id);
 
 
 --
 -- Name: order_items mall_order_items_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_order_items
-    ADD CONSTRAINT mall_order_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.mall_products(product_id);
+ALTER TABLE ONLY mall_order_items
+    ADD CONSTRAINT mall_order_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES mall_products(product_id);
 
 
 --
 -- Name: orders mall_orders_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: supersonic_user
 --
 
-ALTER TABLE ONLY public.mall_orders
-    ADD CONSTRAINT mall_orders_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.mall_customers(customer_id);
+ALTER TABLE ONLY mall_orders
+    ADD CONSTRAINT mall_orders_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES mall_customers(customer_id);
 
 
 --

@@ -343,8 +343,8 @@ public class S2EcomDemo extends S2BaseDemo {
         agent.setDescription("帮忙您分析电商订单数据，包括销售额、订单状态、支付方式、城市分布等多维度分析");
         agent.setStatus(1);
         agent.setEnableSearch(1);
-        agent.setExamples(Lists.newArrayList("最近一个月销售额是多少", "哪个城市订单最多", "微信支付占比多少", "退款订单有哪些",
-                "优惠券使用率排名", "发货排行"));
+        agent.setExamples(Lists.newArrayList("2026年6月销售额是多少", "哪个城市订单最多", "2026年6月微信支付占比多少",
+                "2026年6月退款订单有哪些", "优惠券使用率排名", "2026年6月发货排行"));
 
         ToolConfig toolConfig = new ToolConfig();
         DatasetTool datasetTool = new DatasetTool();

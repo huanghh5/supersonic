@@ -78,7 +78,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
         UserRepository userRepository = ContextUtils.getBean(UserRepository.class);
         List<String> userDOS = getUserNames();
         if (userDOS.contains(userReq.getName())) {
-            throw new RuntimeException(String.format("user %s exist", userReq.getName()));
+            throw new RuntimeException(String.format("用户 %s 已存在", userReq.getName()));
         }
         UserDO userDO = new UserDO();
         BeanUtils.copyProperties(userReq, userDO);
@@ -87,7 +87,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
             userDO.setSalt(AESEncryptionUtil.getStringFromBytes(salt));
             userDO.setPassword(AESEncryptionUtil.encrypt(userReq.getPassword(), salt));
         } catch (Exception e) {
-            throw new RuntimeException("password encrypt error, please try again");
+            throw new RuntimeException("密码加密失败，请重试");
         }
         userRepository.addUser(userDO);
     }
@@ -113,9 +113,11 @@ public class DefaultUserAdaptor implements UserAdaptor {
             String token = tokenService.generateToken(UserWithPassword.convert(user), appKey);
             updateLastLogin(userReq.getName());
             return token;
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("", e);
-            throw new RuntimeException("password encrypt error, please try again");
+            log.error("login", e);
+            throw new RuntimeException("密码加密失败，请重试");
         }
     }
 
@@ -123,7 +125,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
     public String getPassword(String userName) {
         UserDO userDO = getUser(userName);
         if (userDO == null) {
-            throw new RuntimeException("user not exist,please register");
+            throw new RuntimeException("用户不存在，请先注册");
         }
         return userDO.getPassword();
     }
@@ -133,14 +135,13 @@ public class DefaultUserAdaptor implements UserAdaptor {
         UserRepository userRepository = ContextUtils.getBean(UserRepository.class);
         Optional<UserDO> userDOOptional = Optional.ofNullable(getUser(userName));
 
-        UserDO userDO = userDOOptional
-                .orElseThrow(() -> new RuntimeException("User does not exist, please register"));
+        UserDO userDO = userDOOptional.orElseThrow(() -> new RuntimeException("用户不存在，请先注册"));
 
         try {
             validateOldPassword(userDO, password);
             updatePassword(userDO, newPassword, userRepository);
         } catch (PasswordEncryptionException e) {
-            throw new RuntimeException("Password encryption error, please try again", e);
+            throw new RuntimeException("密码加密失败，请重试", e);
         }
     }
 
@@ -149,7 +150,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
             throws PasswordEncryptionException {
         String oldPassword = encryptPassword(password, userDO.getSalt());
         if (!userDO.getPassword().equals(oldPassword)) {
-            throw new RuntimeException("Old password is not correct, please try again");
+            throw new RuntimeException("旧密码错误，请重试");
         }
     }
 
@@ -161,7 +162,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
             userDO.setPassword(AESEncryptionUtil.encrypt(newPassword, salt));
             userRepository.updateUser(userDO);
         } catch (Exception e) {
-            throw new PasswordEncryptionException("Error encrypting password", e);
+            throw new PasswordEncryptionException("密码加密出错", e);
         }
 
     }
@@ -171,7 +172,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
         try {
             return AESEncryptionUtil.encrypt(password, AESEncryptionUtil.getBytesFromString(salt));
         } catch (Exception e) {
-            throw new PasswordEncryptionException("Error encrypting password", e);
+            throw new PasswordEncryptionException("密码加密出错", e);
         }
     }
 
@@ -184,7 +185,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
     private UserWithPassword getUserWithPassword(UserReq userReq) {
         UserDO userDO = getUser(userReq.getName());
         if (userDO == null) {
-            throw new RuntimeException("user not exist,please register");
+            throw new RuntimeException("用户不存在，请先注册");
         }
         try {
             String password = AESEncryptionUtil.encrypt(userReq.getPassword(),
@@ -195,10 +196,13 @@ public class DefaultUserAdaptor implements UserAdaptor {
                         userDO.getIsAdmin());
                 return user;
             } else {
-                throw new RuntimeException("password not correct, please try again");
+                throw new RuntimeException("密码错误，请重试");
             }
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("password encrypt error, please try again");
+            log.error("getUserWithPassword encrypt", e);
+            throw new RuntimeException("密码加密失败，请重试");
         }
     }
 
@@ -217,7 +221,7 @@ public class DefaultUserAdaptor implements UserAdaptor {
         TokenService tokenService = ContextUtils.getBean(TokenService.class);
         UserDO userDO = getUser(userName);
         if (userDO == null) {
-            throw new RuntimeException("user not exist,please register");
+            throw new RuntimeException("用户不存在，请先注册");
         }
         UserWithPassword userWithPassword =
                 new UserWithPassword(userDO.getId(), userDO.getName(), userDO.getDisplayName(),

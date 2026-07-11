@@ -228,6 +228,9 @@ public class SqlSelectHelper {
             // JSqlParser 4.9不支持Unicode运算符和全角符号，需先替换
             sql = sql.replace("\u2265", ">=").replace("\u2264", "<=").replace("\uff08", "(")
                     .replace("\uff09", ")").replace("\uff0c", ",");
+            // 修复双重引号别名：aliasesWithBackticks包backtick后toString再包一层"，
+            // 产生 ""5G终端客户数"" 这类JSqlParser无法解析的模式，需还原为 "xxx"
+            sql = sql.replaceAll("\"\"([^\"]+?)\"\"", "\"$1\"");
             statement = CCJSqlParserUtil.parse(sql);
         } catch (JSQLParserException e) {
             log.error("parse error, sql:{}", sql, e);

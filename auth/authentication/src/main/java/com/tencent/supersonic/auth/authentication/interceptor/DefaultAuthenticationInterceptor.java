@@ -53,7 +53,7 @@ public class DefaultAuthenticationInterceptor extends AuthenticationInterceptor 
         if (user != null) {
             return true;
         }
-        throw new AccessException("authentication failed, please login");
+        throw new AccessException("身份验证失败，请登录");
     }
 
     public UserWithPassword getUserWithPassword(HttpServletRequest request) {

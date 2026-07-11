@@ -55,7 +55,7 @@ public class AuthController {
     @PostMapping("/updateGroup")
     public void updateAuthGroup(@RequestBody AuthGroup group) {
         if (group.getGroupId() == null || group.getGroupId() == 0) {
-            throw new RuntimeException("groupId is empty");
+            throw new RuntimeException("groupId 不能为空");
         }
         authService.addOrUpdateAuthGroup(group);
     }

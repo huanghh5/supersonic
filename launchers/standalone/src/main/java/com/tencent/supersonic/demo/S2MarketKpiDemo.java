@@ -78,6 +78,16 @@ public class S2MarketKpiDemo extends S2BaseDemo {
                         e.getMessage());
             }
 
+            // 2.5 Load demo data (广东, 2026年1-7月)
+            try {
+                log.info("MarketKpi step 2.5: loading demo data...");
+                executeSqlResource("db/market-kpi-data.sql");
+                log.info("MarketKpi step 2.5 done");
+            } catch (Exception e) {
+                log.warn("MarketKpi step 2.5 failed (data may already exist), continuing... {}",
+                        e.getMessage());
+            }
+
             // 3. Create model
             log.info("MarketKpi step 3: creating model...");
             ModelResp model = addModel(domain, demoDatabase);
@@ -171,7 +181,7 @@ public class S2MarketKpiDemo extends S2BaseDemo {
         ModelReq modelReq = new ModelReq();
         modelReq.setName("市场重点指标月报");
         modelReq.setBizName("market_kpi_monthly");
-        modelReq.setDescription("广西移动市场重点指标月报表（宽表，7维度+105指标）");
+        modelReq.setDescription("广东移动市场重点指标月报表（宽表，7维度+105指标）");
         modelReq.setDatabaseId(database.getId());
         modelReq.setDomainId(domain.getId());
         modelReq.setViewers(Arrays.asList("admin", "tom", "jack"));
@@ -274,7 +284,7 @@ public class S2MarketKpiDemo extends S2BaseDemo {
         dataSetReq.setName("市场指标数据集");
         dataSetReq.setBizName("MarketKpiData");
         dataSetReq.setDomainId(domain.getId());
-        dataSetReq.setDescription("广西移动市场重点指标分析数据集");
+        dataSetReq.setDescription("广东移动市场重点指标分析数据集");
         dataSetReq.setAdmins(Lists.newArrayList("admin"));
 
         List<DataSetModelConfig> dataSetModelConfigs = getDataSetModelConfigs(domain.getId());
@@ -325,12 +335,12 @@ public class S2MarketKpiDemo extends S2BaseDemo {
     private Agent addAgent(Long dataSetId) {
         Agent agent = new Agent();
         agent.setName(AGENT_NAME);
-        agent.setDescription(
-                "帮您分析广西移动市场重点指标，包括通信客户、5G终端、宽带、流量等多维度分析。注意：2026年4月数据为真实数据，其余历史月份为模拟演示数据。");
+        agent.setDescription("帮您分析广东移动市场重点指标，包括通信客户、5G终端、宽带、流量等多维度分析。2026年1-7月数据为演示数据。");
         agent.setStatus(1);
         agent.setEnableSearch(1);
-        agent.setExamples(Lists.newArrayList("广西各地市今年的通信客户数", "南宁通信客户数同比", "各地市5G终端客户数",
-                "通信客户数最多的地市", "各地市通信客户数占比", "各地市离网客户数排名", "完成率后三的地市", "各地市有线宽带到达客户数"));
+        agent.setExamples(Lists.newArrayList("2026年6月广东各地市通信客户数", "广州通信客户数同比", "2026年6月各地市存量客户数",
+                "2026年6月通信客户数最多的地市", "2026年6月各地市通信客户数占比", "2026年6月各地市离网客户数排名", "完成率后三的地市",
+                "2026年6月各地市有线宽带到达客户数"));
 
         ToolConfig toolConfig = new ToolConfig();
         DatasetTool datasetTool = new DatasetTool();
@@ -357,7 +367,13 @@ public class S2MarketKpiDemo extends S2BaseDemo {
                 return;
             }
 
-            // 地市 → 1
+            // 省 -> 0
+            DimValueMap provLevel = new DimValueMap();
+            provLevel.setTechName("0");
+            provLevel.setBizName("省");
+            provLevel.setAlias(Arrays.asList("省", "省级", "省公司", "全省", "广东"));
+
+            // 地市 -> 1
             DimValueMap cityLevel = new DimValueMap();
             cityLevel.setTechName("1");
             cityLevel.setBizName("地市");
@@ -383,9 +399,10 @@ public class S2MarketKpiDemo extends S2BaseDemo {
             dimensionReq.setType(levelCodeDim.getType().name());
             dimensionReq.setExpr(levelCodeDim.getBizName());
             dimensionReq.setDescription(levelCodeDim.getDescription());
-            dimensionReq.setDimValueMaps(Arrays.asList(cityLevel, countyLevel, gridLevel));
+            dimensionReq
+                    .setDimValueMaps(Arrays.asList(provLevel, cityLevel, countyLevel, gridLevel));
             dimensionService.updateDimension(dimensionReq, defaultUser);
-            log.info("level_code DimValueMap configured: 地市→1, 县→2, 网格→3");
+            log.info("level_code DimValueMap configured: 省->0, 地市->1, 县->2, 网格->3");
         } catch (Exception e) {
             log.error("Failed to configure level_code dim value maps", e);
         }

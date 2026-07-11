@@ -1,13 +1,13 @@
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${S2_DB_HOST:localhost}:${S2_DB_PORT:5432}/${S2_DB_DATABASE:postgres}?stringtype=unspecified
+    url: jdbc:postgresql://${S2_DB_HOST:localhost}:${S2_DB_PORT:5432}/${S2_DB_DATABASE:postgres}?stringtype=unspecified&currentSchema=${S2_DB_SCHEMA:verabi_local}
     username: ${S2_DB_USER:postgres}
     password: ${S2_DB_PASSWORD:postgres}
   sql:
     init:
       continue-on-error: true
-      mode: always
+      mode: never
       username: ${S2_DB_USER:postgres}
       password: ${S2_DB_PASSWORD:postgres}
       schema-locations: classpath:db/schema-postgres.sql,classpath:db/schema-postgres-demo.sql
@@ -18,7 +18,7 @@ s2:
     names: S2SmallTalkDemo,S2EcomDemo,S2CateringDemo,S2MarketKpiDemo
   embedding:
     store:
-      provider: PGVECTOR
+      provider: IN_MEMORY
       base:
         url: ${S2_DB_HOST:127.0.0.1}
       port: ${S2_DB_PORT:5432}

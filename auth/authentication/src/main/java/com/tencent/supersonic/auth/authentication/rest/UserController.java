@@ -66,7 +66,7 @@ public class UserController {
             HttpServletResponse httpServletResponse) throws IllegalAccessException {
         User user = userService.getCurrentUser(httpServletRequest, httpServletResponse);
         if (user.getIsAdmin() != 1) {
-            throw new IllegalAccessException("only admin can delete user");
+            throw new IllegalAccessException("仅管理员可删除用户");
         }
         userService.deleteUser(userId);
     }

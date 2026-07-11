@@ -369,8 +369,8 @@ public class S2CateringDemo extends S2BaseDemo {
         agent.setDescription("帮您分析餐饮订单数据，包括消费金额、菜系销量、桌号使用、服务员业绩等多维度分析");
         agent.setStatus(1);
         agent.setEnableSearch(1);
-        agent.setExamples(Lists.newArrayList("各桌号的消费金额是多少", "哪个菜系点单最多", "堂食和外卖的订单比例", "招牌菜销量排名",
-                "各区域餐桌使用率", "服务员业绩排行"));
+        agent.setExamples(Lists.newArrayList("2026年6月各桌号消费金额是多少", "2026年6月堂食和外卖的订单比例",
+                "2026年6月各服务员的订单数量", "2026年6月服务员业绩排行", "2026年6月各订单类型的订单数量"));
 
         ToolConfig toolConfig = new ToolConfig();
         DatasetTool datasetTool = new DatasetTool();
